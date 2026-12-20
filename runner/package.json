@@ -2,5 +2,8 @@
   "name": "@ecs-arena/runner",
   "private": true,
   "type": "module",
-  "dependencies": { "@ecs-arena/spec": "workspace:*" }
+  "dependencies": {
+    "@ecs-arena/spec": "workspace:*",
+    "@pmndrs/labs": "0.15.0"
+  }
 }

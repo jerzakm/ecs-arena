@@ -13,14 +13,24 @@ Each library gets one score for each game. No number mixes the games.
 
 ## How a run works
 
-- **Headline runs** time whole ticks only. When an implementation has a `tick()` function, the runner calls it. Otherwise the runner calls the phases in spec order.
+- **Headline runs** use [Labs](https://github.com/pmndrs/labs) in uncapped mode. One frame runs `tick()` or the phases in spec order, including any save or load. The score uses elapsed time for the full replay. Tick statistics use the CPU time of each frame.
 - **Warmup.** Each run is a fresh child process. It first runs the first 20% of the scenario's ticks (at least 50) as a throwaway warmup, then times a fresh sim.
 - **Adaptive run count.** A headline has 3 to 10 runs. It stops when the 95% interval of the median is under 2% of the median. An entry that has used 10 min of wall time stops after the 3-run minimum. Two libraries whose intervals overlap share a rank.
 - **Clock check.** A fixed integer loop runs before the warmup and after the timed run. If the two times differ by more than 5%, the CPU clock moved and the run counts as unstable. Each entry reports its relative spread (1.4826 * MAD / median), the smallest change its run count can detect, and its unstable runs. Read a gap smaller than the min detectable change as noise.
 - **Deep-dive runs** (`--deep`) call the phases one by one and record phase times, GC time, allocation and heap for each tick. The report shows the overhead of the extra timers.
 - **Save and load.** The runner asks for a save after each 25th tick. It loads the newest save every `loadEvery` ticks (200 in the RTS and factory, 50 in survivors) and replays the ticks after it. The hashes must match a run without the loads. The time of each save and load is in the total. See `runner/src/schedule.ts`.
 
-The statistics follow [pmndrs/labs](https://github.com/pmndrs/labs) (ISC).
+## Frame graph
+
+`pnpm frames` runs the same headline workload in the Labs CLI. The loop runs uncapped, so the rate is simulation steps per second. Labs counts frame intervals of at least 25 ms as long (1.5 times the 60 Hz budget). Arena's table counts ticks with CPU time over 16.6 ms.
+
+```sh
+ECS_IMPL=koota ECS_SCENARIO=bricks pnpm frames --quick --no-save
+ECS_IMPL=vanilla ECS_SCENARIO=bricks pnpm frames -n vanilla --baseline
+ECS_IMPL=koota ECS_SCENARIO=bricks pnpm frames -n koota --compare
+```
+
+Labs compares average frame time across independent replays of the same scenario, seed and tick schedule. Use `pnpm compare` for Arena's interleaved runs and phase breakdown.
 
 ## Correctness
 

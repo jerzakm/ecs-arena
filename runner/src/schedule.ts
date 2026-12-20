@@ -9,21 +9,47 @@ export interface Hooks {
   timed?(kind: 'save' | 'load', run: () => void): void
 }
 
-/** The SPEC §10 schedule. Every run kind goes through this. */
-export const runScheduled = (sim: Sim<string>, scenario: BaseScenario, hooks: Hooks): void => {
-  const timed = hooks.timed ?? ((_, run) => run())
-  let saved: { tick: number; state: unknown } | undefined
+export interface ScheduledTick {
+  tick: number
+  action?: 'save' | 'load'
+}
+
+/** SPEC §10. A load rewinds game time, so replayed ticks get their own frames. */
+export const schedule = ({ ticks, loadEvery }: BaseScenario): ScheduledTick[] => {
+  const frames: ScheduledTick[] = []
+  let savedAt = -1
   let loadedAt = -1
-  for (let t = 0; t < scenario.ticks; t++) {
-    hooks.tick(t)
-    hooks.after?.(t)
-    if ((t + 1) % scenario.loadEvery === 0 && t > loadedAt) {
-      loadedAt = t
-      timed('load', () => sim.load(saved!.state))
-      t = saved!.tick
-    } else if (t > 0 && t % SAVE_INTERVAL === 0) {
-      const at = t
-      timed('save', () => { saved = { tick: at, state: sim.save() } })
+  for (let tick = 0; tick < ticks; tick++) {
+    if ((tick + 1) % loadEvery === 0 && tick > loadedAt) {
+      if (savedAt < 0) throw new Error('Cannot load before the first save')
+      frames.push({ tick, action: 'load' })
+      loadedAt = tick
+      tick = savedAt
+    } else if (tick > 0 && tick % SAVE_INTERVAL === 0) {
+      frames.push({ tick, action: 'save' })
+      savedAt = tick
+    } else {
+      frames.push({ tick })
     }
   }
+  return frames
+}
+
+export const scheduledStep = (sim: Sim<string>, hooks: Hooks) => {
+  const timed = hooks.timed ?? ((_, run) => run())
+  let saved: unknown
+  const save = () => {
+    saved = sim.save()
+  }
+  const load = () => sim.load(saved)
+  return ({ tick, action }: ScheduledTick) => {
+    hooks.tick(tick)
+    hooks.after?.(tick)
+    if (action) timed(action, action === 'save' ? save : load)
+  }
+}
+
+export const runScheduled = (sim: Sim<string>, scenario: BaseScenario, hooks: Hooks): void => {
+  const step = scheduledStep(sim, hooks)
+  for (const frame of schedule(scenario)) step(frame)
 }
