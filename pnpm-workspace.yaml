@@ -6,4 +6,5 @@ packages:
   - apps/*
 allowBuilds:
   esbuild: false
-  '@pmndrs/labs@https://codeload.github.com/pmndrs/labs/tar.gz/11225638a5f5c33d0359c79a60a8a72e419209c8': true
+minimumReleaseAgeExclude:
+  - '@pmndrs/labs@0.15.0'

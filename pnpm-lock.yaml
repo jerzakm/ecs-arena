@@ -99,8 +99,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/spec
       '@pmndrs/labs':
-        specifier: github:pmndrs/labs#11225638a5f5c33d0359c79a60a8a72e419209c8
-        version: https://codeload.github.com/pmndrs/labs/tar.gz/11225638a5f5c33d0359c79a60a8a72e419209c8
+        specifier: 0.15.0
+        version: 0.15.0
 
 packages:
 
@@ -698,9 +698,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pmndrs/labs@https://codeload.github.com/pmndrs/labs/tar.gz/11225638a5f5c33d0359c79a60a8a72e419209c8':
-    resolution: {gitHosted: true, integrity: sha512-kTfpnJsCJFPQZSbDjZr1TWC7mI3njl+13xZyS5iPfKIJ1tLuJBFd75ZtE4khXVFF3vEXqddgDKqEArYAhtla/g==, tarball: https://codeload.github.com/pmndrs/labs/tar.gz/11225638a5f5c33d0359c79a60a8a72e419209c8}
-    version: 0.14.0
+  '@pmndrs/labs@0.15.0':
+    resolution: {integrity: sha512-Kgah4b2rm8Jxi9ANHIZX6BR15VxC06cA95qxeGyC73qOgmUCQcPt9qQ+kUdyKUNncl0Y4aXhlnRZvS+7/Xb+wg==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -1525,7 +1524,7 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.88.0':
     optional: true
 
-  '@pmndrs/labs@https://codeload.github.com/pmndrs/labs/tar.gz/11225638a5f5c33d0359c79a60a8a72e419209c8':
+  '@pmndrs/labs@0.15.0':
     dependencies:
       '@clack/prompts': 1.9.0
       '@noble/hashes': 2.5.1

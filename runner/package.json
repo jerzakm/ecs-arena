@@ -4,6 +4,6 @@
   "type": "module",
   "dependencies": {
     "@ecs-arena/spec": "workspace:*",
-    "@pmndrs/labs": "github:pmndrs/labs#11225638a5f5c33d0359c79a60a8a72e419209c8"
+    "@pmndrs/labs": "0.15.0"
   }
 }
